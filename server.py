@@ -100,9 +100,9 @@ def api_tekil():
 
 @app.route("/api/referans-veri", methods=["GET"])
 def api_referans():
-    if not os.path.exists("student/student-por.xlsx"):
+    if not os.path.exists("student-por.xlsx"):
         return jsonify({"hata": "Referans veri bulunamadı"}), 404
-    df = pd.read_excel("student/student-por.xlsx")
+    df = pd.read_excel("student-por.xlsx")
     return jsonify(veri_seti_isle(df))
 
 @app.route("/api/dosya-yukle", methods=["POST"])
