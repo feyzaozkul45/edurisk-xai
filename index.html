@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduRisk XAI · Akademik Risk ve Açıklanabilir Yapay Zekâ Platformu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.05);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .glass-card:hover { box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.09); }
+        .tab-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ÜST NAVİGASYON BAR -->
+    <nav class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-emerald-400 flex items-center justify-center font-extrabold text-lg shadow-lg">
+                    EX
+                </div>
+                <div>
+                    <div class="font-extrabold text-lg tracking-tight leading-none">EduRisk <span class="text-blue-400">XAI</span></div>
+                    <div class="text-xs text-slate-400 mt-1">XGBoost & SHAP Tabanlı Akademik Erken Uyarı Kokpiti</div>
+                </div>
+            </div>
+
+            <div class="flex bg-slate-800 p-1.5 rounded-2xl gap-1.5">
+                <button onclick="sekmeDegistir('kokpit')" id="btn-kokpit" class="tab-btn active px-4 py-2 rounded-xl text-xs font-bold transition">
+                    📊 01 · Sınıf & Öğrenci XAI Analizi
+                </button>
+                <button onclick="sekmeDegistir('simulator')" id="btn-simulator" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
+                    🎛️ 02 · Müdahale Simülatörü
+                </button>
+                <button onclick="sekmeDegistir('model')" id="btn-model" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
+                    🧬 03 · Model & Bilimsel Bulgular
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-7 flex-1 w-full space-y-7">
+
+        <!-- CANLI VAKA AKIŞ ANİMASYONU (GİRİŞ VİTRİNİ) -->
+        <section class="glass-card p-6 md:p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white border-none overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Sol Açıklama -->
+                <div class="lg:col-span-6 space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        CANLI XAI ERKEN UYARI AKIŞI
+                    </span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold leading-tight tracking-tight">
+                        Ham Öğrenci Verisinden <span class="text-blue-400">Açıklanabilir Rehberlik Kararına</span> Saniyeler İçinde Ulaşın
+                    </h1>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Sistem; dönem sonu notlarını beklemeden öğrencinin devamsızlık, çalışma süresi ve geçmiş akademik kayıtlarını <b>XGBoost</b> ile tarar, <b>SHAP</b> ile kök nedeni bulur ve otomatik müdahale grubuna ayırır.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#sekme-kokpit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg transition">
+                            📊 Sınıf Analizini İncele
+                        </a>
+                        <button onclick="sekmeDegistir('simulator')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+                            🎛️ Müdahale Simülatörünü Dene
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sağ Canlı Animasyon Kutusu -->
+                <div class="lg:col-span-6 bg-slate-800/70 border border-slate-700/80 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-300">⚡ Canlı Model & SHAP Sınıflandırma Akışı</span>
+                        <span id="anim-durum" class="text-emerald-400 font-semibold">● Otomatik Analiz Çalışıyor</span>
+                    </div>
+
+                    <div id="anim-akis-alani" class="space-y-2.5 min-h-[210px]"></div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-700/70 text-xs">
+                        <div class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-2.5 flex items-center justify-between">
+                            <span class="text-rose-300 font-semibold">⚠️ Müdahale Grubu</span>
+                            <span id="anim-sayac-risk" class="font-extrabold text-rose-400 text-sm">0 Öğrenci</span>
+                        </div>
+                        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between">
+                            <span class="text-emerald-300 font-semibold">✅ Stabil Grup</span>
+                            <span id="anim-sayac-safe" class="font-extrabold text-emerald-400 text-sm">0 Öğrenci</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VERİDEN KARARA 4 ADIMLI İLERLEME ŞERİDİ -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="glass-card p-4 border-l-4 border-l-blue-600">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">1. Basamak · Veri</div>
+                <div class="font-bold text-sm mt-1">Erken Dönem Öğrenci Profili</div>
+                <p class="text-xs text-slate-500 mt-1">Dönem sonu notları (G1-G3) dışarıda bırakılarak 30 öğrenci özelliği işlenir.</p>
+            </div>
+            <div class="glass-card p-4 border-l-4 border-l-indigo-600">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">2. Basamak · Bilgi</div>
+                <div class="font-bold text-sm mt-1">XGBoost Risk Skorlama</div>
+                <p class="text-xs text-slate-500 mt-1">Sınıf dengesizliği düzeltilmiş model ile başarısızlık olasılığı hesaplanır.</p>
+            </div>
+            <div class="glass-card p-4 border-l-4 border-l-amber-500">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">3. Basamak · İçgörü</div>
+                <div class="font-bold text-sm mt-1">SHAP XAI Kök Neden Analizi</div>
+                <p class="text-xs text-slate-500 mt-1">Kararı yukarı iten risk faktörleri ve koruyucu etkenler ayrıştırılır.</p>
+            </div>
+            <div class="glass-card p-4 border-l-4 border-l-emerald-600">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">4. Basamak · Bilgelik</div>
+                <div class="font-bold text-sm mt-1">Rehberlik Eylem Planı</div>
+                <p class="text-xs text-slate-500 mt-1">Öğretmen ve rehberlik servisi için somut müdahale adımları sunulur.</p>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- SEKME 1: ZENGİN ANALİTİK PANO                                       -->
+        <!-- =================================================================== -->
+        <section id="sekme-kokpit" class="animate-fade-up space-y-7">
+
+            <!-- 1. Veri Kaynağı, Şablon İndirme & Filtre Çubuğu -->
+            <div class="glass-card p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="font-extrabold text-lg text-slate-900" id="veri-baslik">UCI Student Performance Referans Veri Kümesi (649 Öğrenci)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Kendi sınıf listenizi test etmek için önce <b>Örnek Şablon CSV</b> dosyasını indirebilir, ardından kendi Excel/CSV dosyanızı yükleyebilirsiniz.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="sablonCsvIndir()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+                            📄 Örnek Şablon CSV
+                        </button>
+                        <button onclick="referansYukle()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                            🔄 UCI Referans Verisi
+                        </button>
+                        <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+                            📂 Yeni Excel/CSV Yükle
+                            <input type="file" id="dosya-input" accept=".xlsx,.csv" class="hidden" onchange="dosyaGonder(event)">
+                        </label>
+                        <button onclick="csvIndir()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                            📥 Sonuçları CSV İndir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canlı Filtreler -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Risk Grubu Filtresi</label>
+                        <select id="filtre-risk" onchange="filtreUygula()" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold bg-slate-50">
+                            <option value="Tümü">Tüm Öğrenciler</option>
+                            <option value="Yüksek Risk">⚠️ Sadece Yüksek Riskli</option>
+                            <option value="Düşük Risk">✅ Sadece Düşük Riskli</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Okul Filtresi</label>
+                        <select id="filtre-okul" onchange="filtreUygula()" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold bg-slate-50">
+                            <option value="Tümü">Tüm Okullar (GP & MS)</option>
+                            <option value="GP">Gabriel Pereira (GP)</option>
+                            <option value="MS">Mousinho da Silveira (MS)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Üniversite Hedefi (higher)</label>
+                        <select id="filtre-hedef" onchange="filtreUygula()" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold bg-slate-50">
+                            <option value="Tümü">Tümü</option>
+                            <option value="yes">Üniversite Hedefi Var</option>
+                            <option value="no">Üniversite Hedefi Yok</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Öğrenci No Ara</label>
+                        <input type="text" id="filtre-ara" onkeyup="filtreUygula()" placeholder="Örn: OGR-007" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold bg-slate-50">
+                    </div>
+                </div>
+
+                <!-- Hızlı Örnek Vaka Kısayolları -->
+                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500 mr-1">⚡ Hızlı Vaka İncelemesi:</span>
+                    <button onclick="ornekVakaBul('yuksek_devamsizlik')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                        🚨 Vaka 1: Yüksek Devamsızlık & Başarısızlık
+                    </button>
+                    <button onclick="ornekVakaBul('hedef_yok')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
+                        📚 Vaka 2: Düşük Çalışma & Hedef Eksikliği
+                    </button>
+                    <button onclick="ornekVakaBul('basarili')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+                        🌟 Vaka 3: Koruyucu Faktörlü Başarılı Profil
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. KPI Özet Kartları -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-card p-5">
+                    <div class="text-xs text-slate-500 font-semibold">İncelenen Öğrenci Sayısı</div>
+                    <div class="text-3xl font-extrabold text-slate-900 mt-1" id="kpi-toplam">-</div>
+                </div>
+                <div class="glass-card p-5">
+                    <div class="text-xs text-rose-600 font-bold">Yüksek Riskli Öğrenci</div>
+                    <div class="text-3xl font-extrabold text-rose-600 mt-1" id="kpi-yuksek">-</div>
+                </div>
+                <div class="glass-card p-5">
+                    <div class="text-xs text-emerald-600 font-bold">Düşük Riskli Öğrenci</div>
+                    <div class="text-3xl font-extrabold text-emerald-600 mt-1" id="kpi-dusuk">-</div>
+                </div>
+                <div class="glass-card p-5">
+                    <div class="text-xs text-blue-600 font-bold">Ortalama Risk Olasılığı</div>
+                    <div class="text-3xl font-extrabold text-blue-600 mt-1" id="kpi-ort">-</div>
+                </div>
+            </div>
+
+            <!-- 3. Bireysel Öğrenci İnceleme Bölümü -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Sol: Öğrenci Tablosu (4 Kolon) -->
+                <div class="lg:col-span-4 glass-card p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-extrabold text-sm text-slate-900">📋 Öğrenci Listesi (Anonim)</h3>
+                        <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full" id="liste-sayac">0 kayıt</span>
+                    </div>
+                    <div class="overflow-y-auto max-h-[780px] border border-slate-200 rounded-2xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-600 sticky top-0 z-10">
+                                <tr>
+                                    <th class="py-3 px-3">No</th>
+                                    <th class="py-3 px-3">Durum</th>
+                                    <th class="py-3 px-3">Risk</th>
+                                    <th class="py-3 px-3 text-right">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ogrenci-tablosu" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sağ: Geniş ve Net HD Grafikler + Özet Profil + Eylem Planı (8 Kolon) -->
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="glass-card p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Bireysel XAI Açıklama Raporu</span>
+                                <h3 class="font-extrabold text-xl text-slate-900 mt-0.5" id="secili-baslik">OGR-001</h3>
+                            </div>
+                            <div id="secili-rozet" class="px-5 py-2 rounded-full text-sm font-extrabold bg-rose-100 text-rose-700">
+                                YÜKSEK RİSK · %0.0
+                            </div>
+                        </div>
+
+                        <div id="ogrenci-ozet-rozetler" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 my-4"></div>
+
+                        <div class="mt-2">
+                            <div class="text-sm font-bold text-slate-800 mb-2">🔍 SHAP Karar Etkenleri (Kırmızı: Risk Artırıcı | Mavi: Koruyucu)</div>
+                            <div class="h-80 w-full"><canvas id="shapChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-card p-6">
+                            <div class="text-sm font-bold text-slate-800 mb-1">🕸️ Öğrenci vs. Sınıf Ortalaması</div>
+                            <p class="text-xs text-slate-500 mb-3">Seçili öğrencinin temel göstergelerinin sınıf ortalamasıyla kıyaslaması</p>
+                            <div class="h-72 w-full"><canvas id="radarChart"></canvas></div>
+                        </div>
+
+                        <div class="glass-card p-6 flex flex-col justify-between">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800 mb-1">🧭 Kişiselleştirilmiş Rehberlik Eylem Planı</div>
+                                <p class="text-xs text-slate-500 mb-3">SHAP risk ağırlıklarına göre üretilen öncelikli müdahale adımları</p>
+                                <div id="eylem-kutulari" class="space-y-2.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Sınıf / Veri Kümesi Geneli Makro Analiz Grafikleri -->
+            <div class="pt-2">
+                <h2 class="font-extrabold text-lg text-slate-900 mb-1">📈 Sınıf ve Veri Kümesi Geneli İstatistiksel Analizler</h2>
+                <p class="text-xs text-slate-500 mb-4">Filtrelenen öğrenci grubu üzerindeki davranışsal örüntüler ve modelin küresel değişken ağırlıkları</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-sm text-slate-800 mb-1">📚 Çalışma Süresine Göre Ortalama Risk</h3>
+                        <p class="text-xs text-slate-500 mb-3">Haftalık ders çalışma süresinin ortalama risk skoruna etkisi</p>
+                        <div class="h-64"><canvas id="studyChart"></canvas></div>
+                    </div>
+
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-sm text-slate-800 mb-1">📅 Devamsızlık vs. Risk Olasılığı İlişkisi</h3>
+                        <p class="text-xs text-slate-500 mb-3">Her nokta bir öğrenciyi temsil eder (üzerine gelerek inceleyin)</p>
+                        <div class="h-64"><canvas id="scatterChart"></canvas></div>
+                    </div>
+
+                    <div class="glass-card p-6">
+                        <h3 class="font-bold text-sm text-slate-800 mb-1">🧬 Küresel SHAP Değişken Önemi (Top 8)</h3>
+                        <p class="text-xs text-slate-500 mb-3">Tüm veri setinde model kararını en çok belirleyen faktörler</p>
+                        <div class="h-64"><canvas id="globalShapChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SEKME 2: "NE OLURSA?" MÜDAHALE SİMÜLATÖRÜ (ÖNCESİ VS SONRASI)       -->
+        <!-- =================================================================== -->
+        <section id="sekme-simulator" class="hidden animate-fade-up space-y-6">
+
+            <!-- ÖNCESİ VS SONRASI KIYASLAMA BANDI -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card p-5 border-t-4 border-t-slate-400">
+                    <div class="text-xs font-bold text-slate-500 uppercase">1. Başlangıç Durumu (Referans)</div>
+                    <div class="text-3xl font-black text-slate-800 mt-1" id="sim-oncesi-sayi">%79.0</div>
+                    <div class="text-xs text-slate-400 mt-1">Müdahale öncesi başlangıç riski</div>
+                </div>
+                <div class="glass-card p-5 border-t-4 border-t-blue-600">
+                    <div class="text-xs font-bold text-blue-600 uppercase">2. Güncel Senaryo (Sonrası)</div>
+                    <div class="text-3xl font-black text-rose-600 mt-1" id="sim-olasilik-sayi">%0.0</div>
+                    <div class="text-xs text-slate-500 mt-1" id="sim-sonuc-metin">Hesaplanıyor...</div>
+                </div>
+                <div class="glass-card p-5 border-t-4 border-t-emerald-500">
+                    <div class="text-xs font-bold text-emerald-600 uppercase">3. Net Müdahale Etkisi (Fark)</div>
+                    <div class="text-3xl font-black text-slate-700 mt-1" id="sim-fark-sayi">%0.0</div>
+                    <div class="text-xs text-slate-400 mt-1" id="sim-fark-metin">Başlangıç profiliyle aynı</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 glass-card p-6 space-y-4">
+                    <h2 class="font-extrabold text-base text-slate-900">🎛️ Öğrenci Parametrelerini Düzenle</h2>
+                    <p class="text-xs text-slate-500">Değerleri değiştirerek müdahale senaryolarının başarısızlık riskini nasıl düşürdüğünü canlı test edin.</p>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Geçmiş Başarısızlık</label>
+                            <select id="sim-failures" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="0">0 (Yok)</option>
+                                <option value="1" selected>1 Ders/Sınıf</option>
+                                <option value="2">2 Ders/Sınıf</option>
+                                <option value="3">3+ Ders/Sınıf</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Haftalık Çalışma</label>
+                            <select id="sim-studytime" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="1" selected>1 (< 2 saat)</option>
+                                <option value="2">2 (2 - 5 saat)</option>
+                                <option value="3">3 (5 - 10 saat)</option>
+                                <option value="4">4 (> 10 saat)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                            <span>Toplam Devamsızlık (Gün)</span>
+                            <span id="lbl-absences" class="text-blue-600 font-extrabold">24 gün</span>
+                        </div>
+                        <input type="range" id="sim-absences" min="0" max="75" value="24" oninput="document.getElementById('lbl-absences').innerText=this.value+' gün'; simulasyonCalistir()" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Üniversite Hedefi</label>
+                            <select id="sim-higher" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="no" selected>Hayır (Yok)</option>
+                                <option value="yes">Evet (Var)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Aile Eğitim Desteği</label>
+                            <select id="sim-famsup" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="no" selected>Hayır</option>
+                                <option value="yes">Evet</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Anne Eğitim Düzeyi</label>
+                            <select id="sim-medu" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="0">0 - Eğitim Yok</option>
+                                <option value="1" selected>1 - İlkokul</option>
+                                <option value="2">2 - Ortaokul</option>
+                                <option value="3">3 - Lise</option>
+                                <option value="4">4 - Üniversite</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Baba Eğitim Düzeyi</label>
+                            <select id="sim-fedu" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="0">0 - Eğitim Yok</option>
+                                <option value="1" selected>1 - İlkokul</option>
+                                <option value="2">2 - Ortaokul</option>
+                                <option value="3">3 - Lise</option>
+                                <option value="4">4 - Üniversite</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Okul</label>
+                            <select id="sim-school" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="GP" selected>Gabriel Pereira (GP)</option>
+                                <option value="MS">Mousinho da Silveira (MS)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Sosyal Dışarı Çıkma (1-5)</label>
+                            <input type="number" id="sim-goout" min="1" max="5" value="4" onchange="simulasyonCalistir()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex gap-2.5">
+                        <button onclick="ornekRiskliDoldur()" class="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                            ⚠️ Riskli Öğrenci Yükle
+                        </button>
+                        <button onclick="mudahaleSimuleEt()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+                            ✨ Rehberlik Müdahalesi Uygula
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 glass-card p-6 space-y-5">
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 uppercase">Canlı SHAP Etki Dağılımı</div>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Değişkenlerin Risk Skoruna Anlık Katkısı</h3>
+                    </div>
+
+                    <div class="h-80"><canvas id="simShapChart"></canvas></div>
+
+                    <div>
+                        <div class="text-xs font-bold text-slate-700 mb-2">🧭 Önerilen Müdahale Adımları</div>
+                        <div id="sim-oneriler" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SEKME 3: BİLİMSEL MODEL ŞEFFAFLIĞI, MATRİS & KAYNAK ATFI           -->
+        <!-- =================================================================== -->
+        <section id="sekme-model" class="hidden animate-fade-up space-y-6">
+            <div class="glass-card p-6">
+                <h2 class="font-extrabold text-lg text-slate-900">🧬 Yöntemsel Mimari ve Model Performans Bulguları</h2>
+                <p class="text-xs text-slate-500 mt-1">UCI Student Performance (Portekizce dersi, N = 649, 33 değişken) üzerinde veri sızıntısı (G1, G2, G3) engellenerek eğitilen XGBoost + SHAP modelinin bilimsel özeti.</p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs text-slate-500">Genel Doğruluk (Accuracy)</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1">%79,23</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs text-slate-500">Riskli Sınıf Duyarlılık (Recall)</div>
+                        <div class="text-2xl font-extrabold text-blue-600 mt-1">%55,00</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs text-slate-500">Riskli Sınıf Kesinlik (Precision)</div>
+                        <div class="text-2xl font-extrabold text-indigo-600 mt-1">%38,00</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs text-slate-500">Riskli Sınıf F1-Skoru</div>
+                        <div class="text-2xl font-extrabold text-emerald-600 mt-1">%45,00</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-sm text-slate-800 mb-3">📊 Test Seti Karmaşıklık Matrisi (N = 130)</h3>
+                        <table class="w-full text-center text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600">
+                                    <th class="p-2.5 border border-slate-200">Gerçek \ Tahmin</th>
+                                    <th class="p-2.5 border border-slate-200">Başarılı (0)</th>
+                                    <th class="p-2.5 border border-slate-200">Riskli (1)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-2.5 border border-slate-200 font-bold bg-slate-50">Gerçek Başarılı (110)</td>
+                                    <td class="p-3 border border-slate-200 bg-emerald-50 text-emerald-800 font-extrabold">92 (Doğru Negatif)</td>
+                                    <td class="p-3 border border-slate-200 bg-amber-50 text-amber-800 font-bold">18 (Yanlış Alarm)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 border border-slate-200 font-bold bg-slate-50">Gerçek Riskli (20)</td>
+                                    <td class="p-3 border border-slate-200 bg-rose-50 text-rose-800 font-bold">9 (Kaçırılan Risk)</td>
+                                    <td class="p-3 border border-slate-200 bg-blue-50 text-blue-800 font-extrabold">11 (Yakalanan Risk)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="text-[11px] text-slate-500 mt-2.5">Dönem içi sınav notları bilinmeden 20 riskli öğrencinin 11'i (%55) henüz dönem başında tespit edilmiştir.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-white">
+                        <h3 class="font-bold text-sm text-slate-800 mb-3">⚖️ Veri Sızıntısı (Data Leakage) Yaklaşım Farkı</h3>
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600">
+                                    <th class="p-2.5 border border-slate-200">Yaklaşım</th>
+                                    <th class="p-2.5 border border-slate-200">G1 & G2 Notları</th>
+                                    <th class="p-2.5 border border-slate-200">Erken Uyarı Değeri</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-2.5 border border-slate-200 font-semibold">Klasik Literatür</td>
+                                    <td class="p-2.5 border border-slate-200 text-rose-600 font-bold">Dahil (Yüksek Doğruluk)</td>
+                                    <td class="p-2.5 border border-slate-200">Düşük (Dönem sonu beklenir)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 border border-slate-200 font-semibold">EduRisk XAI (Bizim Model)</td>
+                                    <td class="p-2.5 border border-slate-200 text-emerald-600 font-bold">Hariç (Sızıntısız)</td>
+                                    <td class="p-2.5 border border-slate-200 font-bold text-blue-700">Yüksek (Dönem başında müdahale)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Akademik Veri Kaynağı Atfı ve Etik Bildirim -->
+                <div class="mt-6 p-5 rounded-2xl bg-slate-900 text-slate-200 text-xs space-y-2">
+                    <div class="font-bold text-blue-400 uppercase tracking-wider text-[11px]">📚 Veri Seti Kaynak Atfı (Citation) & Veri Gizliliği</div>
+                    <p class="leading-relaxed">
+                        <b>Veri Kaynağı:</b> Cortez, P., & Silva, A. (2008). <i>Using Data Mining to Predict Secondary School Student Performance.</i> In Proceedings of 5th FUture BUsiness TEChnology Conference (FUBUTEC 2008), pp. 5–12, Porto, Portugal. (UCI Machine Learning Repository, CC BY 4.0).
+                    </p>
+                    <p class="text-slate-400 leading-relaxed">
+                        <b>Etik ve Gizlilik İlkesi:</b> Çalışmada kullanılan veri seti tamamen anonimleştirilmiş açık akademik kayıtlardan oluşmakta olup hiçbir gerçek öğrenciye ait kişisel tanımlayıcı veri (ad, soyad, kimlik numarası) içermemektedir. Sistem çıktıları rehberlik uzmanlarına karar desteği sağlamak amacıyla üretilmiştir.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 px-6 text-center text-xs text-slate-500">
+        <b>EduRisk XAI</b> · Akademik Karar Destek Araştırma Platformu | Veri Kaynağı: Cortez & Silva (2008), UCI Machine Learning Repository (Anonimleştirilmiş Veri Seti).
+    </footer>
+
+    <script>
+        Chart.defaults.devicePixelRatio = 2;
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+        let tumKayitlar = [];
+        let filtreliKayitlar = [];
+        let sinifOrtalamalari = {};
+        let globalShapVerisi = [];
+        let seciliOgrenciId = null;
+        let baslangicSimOlasilik = null;
+
+        let shapChartObj = null;
+        let radarChartObj = null;
+        let studyChartObj = null;
+        let scatterChartObj = null;
+        let globalShapChartObj = null;
+        let simShapChartObj = null;
+
+        // GİRİŞ CANLI VAKA AKIŞ ANİMASYONU
+        const demoVakalar = [
+            { no: "OGR-014", ozet: "Devamsızlık: 22 gün · Geçmiş Kaldığı: 2 ders · Çalışma: <2 sa", risk: true, oran: "%84.2", neden: "SHAP Ana Etken: Geçmiş Başarısızlık (+0.68)" },
+            { no: "OGR-042", ozet: "Çalışma: 5-10 sa · Devamsızlık: 2 gün · Üni. Hedefi: Var", risk: false, oran: "%11.5", neden: "SHAP Koruyucu: Yüksek Çalışma Süresi (-0.54)" },
+            { no: "OGR-109", ozet: "Üni. Hedefi: Yok · Çalışma: <2 sa · Aile Desteği: Yok", risk: true, oran: "%76.8", neden: "SHAP Ana Etken: Hedef Eksikliği (+0.49)" },
+            { no: "OGR-215", ozet: "Geçmiş Kaldığı: 0 · Aile Desteği: Var · Devamsızlık: 0 gün", risk: false, oran: "%8.9", neden: "SHAP Koruyucu: Sıfır Başarısızlık (-0.61)" }
+        ];
+        let animIdx = 0;
+        let animRiskSayac = 0;
+        let animSafeSayac = 0;
+
+        function canliAnimasyonAdimi() {
+            const alan = document.getElementById('anim-akis-alani');
+            if (!alan) return;
+
+            if (animIdx >= demoVakalar.length) {
+                animIdx = 0;
+                animRiskSayac = 0;
+                animSafeSayac = 0;
+                alan.innerHTML = '';
+            }
+
+            const v = demoVakalar[animIdx];
+            if (v.risk) animRiskSayac++; else animSafeSayac++;
+            document.getElementById('anim-sayac-risk').innerText = animRiskSayac + " Öğrenci";
+            document.getElementById('anim-sayac-safe').innerText = animSafeSayac + " Öğrenci";
+
+            const kart = document.createElement('div');
+            kart.className = "animate-fade-up p-3 rounded-xl border flex items-center justify-between gap-3 " +
+                (v.risk ? "bg-rose-950/50 border-rose-500/40" : "bg-emerald-950/40 border-emerald-500/40");
+
+            kart.innerHTML = `
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-xs text-white">${v.no}</span>
+                        <span class="text-[11px] text-slate-300">${v.ozet}</span>
+                    </div>
+                    <div class="text-[11px] mt-1 ${v.risk ? 'text-rose-300' : 'text-emerald-300'} font-medium">${v.neden}</div>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${v.risk ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}">
+                    ${v.risk ? '⚠️ ' + v.oran : '✅ ' + v.oran}
+                </span>
+            `;
+            alan.appendChild(kart);
+            animIdx++;
+        }
+
+        function sekmeDegistir(ad) {
+            ['kokpit', 'simulator', 'model'].forEach(s => {
+                document.getElementById('sekme-' + s).classList.add('hidden');
+                document.getElementById('btn-' + s).classList.remove('active');
+                document.getElementById('btn-' + s).classList.add('text-slate-300');
+            });
+            document.getElementById('sekme-' + ad).classList.remove('hidden');
+            document.getElementById('btn-' + ad).classList.add('active');
+            document.getElementById('btn-' + ad).classList.remove('text-slate-300');
+            if (ad === 'simulator') simulasyonCalistir(true);
+        }
+
+        async function referansYukle() {
+            const res = await fetch('/api/referans-veri');
+            const data = await res.json();
+            document.getElementById('veri-baslik').innerText = "UCI Student Performance Referans Veri Kümesi (649 Öğrenci)";
+            veriGuncelle(data);
+        }
+
+        async function dosyaGonder(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            const res = await fetch('/api/dosya-yukle', { method: 'POST', body: formData });
+            const data = await res.json();
+            document.getElementById('veri-baslik').innerText = `Yüklenen Veri Kümesi: ${file.name} (${data.toplam} Öğrenci)`;
+            veriGuncelle(data);
+        }
+
+        function veriGuncelle(data) {
+            tumKayitlar = data.kayitlar || [];
+            sinifOrtalamalari = data.ortalamalar || {};
+            globalShapVerisi = data.global_shap || [];
+            filtreUygula();
+        }
+
+        function filtreUygula() {
+            const rF = document.getElementById('filtre-risk').value;
+            const oF = document.getElementById('filtre-okul').value;
+            const hF = document.getElementById('filtre-hedef').value;
+            const ara = document.getElementById('filtre-ara').value.toLowerCase();
+
+            filtreliKayitlar = tumKayitlar.filter(k => {
+                if (rF !== 'Tümü' && k.risk_durumu !== rF) return false;
+                if (oF !== 'Tümü' && k.school !== oF) return false;
+                if (hF !== 'Tümü' && k.higher !== hF) return false;
+                if (ara && !k.id.toLowerCase().includes(ara)) return false;
+                return true;
+            });
+
+            document.getElementById('kpi-toplam').innerText = filtreliKayitlar.length;
+            const yuksek = filtreliKayitlar.filter(k => k.risk_durumu === 'Yüksek Risk').length;
+            document.getElementById('kpi-yuksek').innerText = yuksek;
+            document.getElementById('kpi-dusuk').innerText = filtreliKayitlar.length - yuksek;
+            const ort = filtreliKayitlar.length ? (filtreliKayitlar.reduce((a, b) => a + b.olasilik, 0) / filtreliKayitlar.length).toFixed(1) : 0;
+            document.getElementById('kpi-ort').innerText = '%' + ort;
+            document.getElementById('liste-sayac').innerText = filtreliKayitlar.length + ' kayıt';
+
+            tabloyuCiz();
+            makroGrafikleriCiz();
+
+            if (filtreliKayitlar.length > 0) {
+                ogrenciSecByIndex(0);
+            }
+        }
+
+        function ornekVakaBul(tip) {
+            document.getElementById('filtre-risk').value = 'Tümü';
+            document.getElementById('filtre-okul').value = 'Tümü';
+            document.getElementById('filtre-hedef').value = 'Tümü';
+            document.getElementById('filtre-ara').value = '';
+            filtreUygula();
+
+            let hedefIdx = 0;
+            if (tip === 'yuksek_devamsizlik') {
+                hedefIdx = filtreliKayitlar.findIndex(k => k.absences >= 12 && k.failures >= 1 && k.risk_durumu === 'Yüksek Risk');
+            } else if (tip === 'hedef_yok') {
+                hedefIdx = filtreliKayitlar.findIndex(k => k.higher === 'no' && k.studytime === 1 && k.risk_durumu === 'Yüksek Risk');
+            } else if (tip === 'basarili') {
+                hedefIdx = filtreliKayitlar.findIndex(k => k.studytime >= 3 && k.failures === 0 && k.risk_durumu === 'Düşük Risk');
+            }
+            if (hedefIdx < 0) hedefIdx = 0;
+            ogrenciSecByIndex(hedefIdx);
+        }
+
+        function tabloyuCiz() {
+            const tbody = document.getElementById('ogrenci-tablosu');
+            tbody.innerHTML = '';
+            filtreliKayitlar.forEach((k, idx) => {
+                const tr = document.createElement('tr');
+                const seciliMi = (k.id === seciliOgrenciId);
+                tr.className = seciliMi
+                    ? "bg-blue-50 border-l-4 border-l-blue-600 cursor-pointer transition"
+                    : "hover:bg-slate-50 cursor-pointer transition";
+
+                tr.addEventListener('click', () => ogrenciSecByIndex(idx));
+
+                const rozet = k.risk_durumu === 'Yüksek Risk'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Yüksek</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Düşük</span>';
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${k.id}</td>
+                    <td class="py-2.5 px-3">${rozet}</td>
+                    <td class="py-2.5 px-3 font-bold">%${k.olasilik}</td>
+                    <td class="py-2.5 px-3 text-right">
+                        <button type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-[10px] font-bold transition">
+                            İncele
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function ogrenciSecByIndex(idx) {
+            const ogr = filtreliKayitlar[idx];
+            if (!ogr) return;
+            seciliOgrenciId = ogr.id;
+            tabloyuCiz();
+            ogrenciDetayGetir(ogr);
+        }
+
+        async function ogrenciDetayGetir(ogr) {
+            const res = await fetch('/api/tekil-analiz', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ogr)
+            });
+            const detay = await res.json();
+
+            document.getElementById('secili-baslik').innerText = `${ogr.id} · Okul: ${ogr.school}`;
+            const rozet = document.getElementById('secili-rozet');
+            if (detay.tahmin === 1) {
+                rozet.className = "px-5 py-2 rounded-full text-sm font-extrabold bg-rose-100 text-rose-700";
+                rozet.innerText = `⚠️ YÜKSEK RİSK · %${detay.olasilik}`;
+            } else {
+                rozet.className = "px-5 py-2 rounded-full text-sm font-extrabold bg-emerald-100 text-emerald-700";
+                rozet.innerText = `✅ DÜŞÜK RİSK · %${detay.olasilik}`;
+            }
+
+            document.getElementById('ogrenci-ozet-rozetler').innerHTML = `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Geçmiş Kaldığı</div><div class="font-extrabold text-sm">${ogr.failures} Ders</div></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Çalışma Süresi</div><div class="font-extrabold text-sm">Seviye ${ogr.studytime}/4</div></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Devamsızlık</div><div class="font-extrabold text-sm">${ogr.absences} Gün</div></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Üniversite Hedefi</div><div class="font-extrabold text-sm">${ogr.higher === 'yes' ? 'Var' : 'Yok'}</div></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Anne / Baba Eğitimi</div><div class="font-extrabold text-sm">${ogr.Medu} / ${ogr.Fedu}</div></div>
+            `;
+
+            if (shapChartObj) shapChartObj.destroy();
+            shapChartObj = new Chart(document.getElementById('shapChart'), {
+                type: 'bar',
+                data: {
+                    labels: detay.shap.map(s => s.etiket),
+                    datasets: [{
+                        label: 'SHAP Etki Değeri',
+                        data: detay.shap.map(s => s.deger),
+                        backgroundColor: detay.shap.map(s => s.deger > 0 ? '#f43f5e' : '#2563eb'),
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11, weight: '600' } } },
+                        y: { ticks: { font: { size: 12, weight: '600' }, color: '#1e293b' } }
+                    }
+                }
+            });
+
+            if (radarChartObj) radarChartObj.destroy();
+            radarChartObj = new Chart(document.getElementById('radarChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Çalışma Süresi', 'Anne Eğitimi', 'Baba Eğitimi', 'Sosyal Aktivite', 'Geçmiş Kaldığı'],
+                    datasets: [
+                        {
+                            label: ogr.id,
+                            data: [ogr.studytime, ogr.Medu, ogr.Fedu, ogr.goout, ogr.failures],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                            borderWidth: 2.5
+                        },
+                        {
+                            label: 'Sınıf Ortalaması',
+                            data: [sinifOrtalamalari.studytime, sinifOrtalamalari.Medu, sinifOrtalamalari.Fedu, sinifOrtalamalari.goout, sinifOrtalamalari.failures],
+                            borderColor: '#64748b',
+                            backgroundColor: 'rgba(100, 116, 139, 0.12)',
+                            borderDash: [5, 5],
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { r: { beginAtZero: true, max: 5, ticks: { stepSize: 1, font: { size: 10 } } } }
+                }
+            });
+
+            const eylemAlani = document.getElementById('eylem-kutulari');
+            eylemAlani.innerHTML = '';
+            detay.oneriler.forEach(o => {
+                const renkClass = o.tip === 'risk' ? 'bg-rose-50 border-l-4 border-rose-500 text-rose-900' : 'bg-emerald-50 border-l-4 border-emerald-500 text-emerald-900';
+                eylemAlani.innerHTML += `<div class="p-3.5 rounded-xl text-xs leading-relaxed ${renkClass}"><b>${o.baslik}:</b> ${o.detay}</div>`;
+            });
+        }
+
+        function makroGrafikleriCiz() {
+            const gruplar = [1, 2, 3, 4].map(s => {
+                const alt = filtreliKayitlar.filter(k => k.studytime === s);
+                return alt.length ? (alt.reduce((a, b) => a + b.olasilik, 0) / alt.length).toFixed(1) : 0;
+            });
+
+            if (studyChartObj) studyChartObj.destroy();
+            studyChartObj = new Chart(document.getElementById('studyChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['< 2 saat', '2-5 saat', '5-10 saat', '> 10 saat'],
+                    datasets: [{
+                        label: 'Ortalama Risk (%)',
+                        data: gruplar,
+                        backgroundColor: ['#f43f5e', '#f59e0b', '#3b82f6', '#10b981'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+
+            if (scatterChartObj) scatterChartObj.destroy();
+            scatterChartObj = new Chart(document.getElementById('scatterChart'), {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Yüksek Risk',
+                            data: filtreliKayitlar.filter(k => k.risk_durumu === 'Yüksek Risk').map(k => ({ x: k.absences, y: k.olasilik })),
+                            backgroundColor: 'rgba(244, 63, 94, 0.7)'
+                        },
+                        {
+                            label: 'Düşük Risk',
+                            data: filtreliKayitlar.filter(k => k.risk_durumu === 'Düşük Risk').map(k => ({ x: k.absences, y: k.olasilik })),
+                            backgroundColor: 'rgba(16, 185, 129, 0.65)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Devamsızlık (Gün)', font: { size: 11 } } },
+                        y: { title: { display: true, text: 'Risk (%)', font: { size: 11 } }, min: 0, max: 100 }
+                    }
+                }
+            });
+
+            if (globalShapChartObj) globalShapChartObj.destroy();
+            const topG = globalShapVerisi.slice(0, 8).reverse();
+            globalShapChartObj = new Chart(document.getElementById('globalShapChart'), {
+                type: 'bar',
+                data: {
+                    labels: topG.map(g => g.etiket),
+                    datasets: [{
+                        label: 'Ortalama |SHAP|',
+                        data: topG.map(g => g.deger),
+                        backgroundColor: '#1e3a8a',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { ticks: { font: { size: 10 } } } }
+                }
+            });
+        }
+
+        async function simulasyonCalistir(referansGuncelle = false) {
+            const payload = {
+                failures: parseInt(document.getElementById('sim-failures').value),
+                studytime: parseInt(document.getElementById('sim-studytime').value),
+                absences: parseInt(document.getElementById('sim-absences').value),
+                higher: document.getElementById('sim-higher').value,
+                famsup: document.getElementById('sim-famsup').value,
+                Medu: parseInt(document.getElementById('sim-medu').value),
+                Fedu: parseInt(document.getElementById('sim-fedu').value),
+                school: document.getElementById('sim-school').value,
+                goout: parseInt(document.getElementById('sim-goout').value)
+            };
+
+            const res = await fetch('/api/tekil-analiz', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const detay = await res.json();
+
+            if (baslangicSimOlasilik === null || referansGuncelle) {
+                baslangicSimOlasilik = detay.olasilik;
+            }
+            document.getElementById('sim-oncesi-sayi').innerText = "%" + baslangicSimOlasilik.toFixed(1);
+
+            const metin = document.getElementById('sim-sonuc-metin');
+            const sayi = document.getElementById('sim-olasilik-sayi');
+            if (detay.tahmin === 1) {
+                metin.innerText = "⚠️ Yüksek Başarısızlık Riski";
+                sayi.className = "text-3xl font-black text-rose-600 mt-1";
+            } else {
+                metin.innerText = "✅ Düşük Risk (Başarı Beklentisi)";
+                sayi.className = "text-3xl font-black text-emerald-600 mt-1";
+            }
+            sayi.innerText = "%" + detay.olasilik.toFixed(1);
+
+            const fark = (detay.olasilik - baslangicSimOlasilik).toFixed(1);
+            const farkSayi = document.getElementById('sim-fark-sayi');
+            const farkMetin = document.getElementById('sim-fark-metin');
+            if (fark < 0) {
+                farkSayi.className = "text-3xl font-black text-emerald-600 mt-1";
+                farkSayi.innerText = fark + " puan";
+                farkMetin.innerText = "Müdahale ile risk başarıyla düşürüldü";
+            } else if (fark > 0) {
+                farkSayi.className = "text-3xl font-black text-rose-600 mt-1";
+                farkSayi.innerText = "+" + fark + " puan";
+                farkMetin.innerText = "Risk seviyesinde artış gözlemlendi";
+            } else {
+                farkSayi.className = "text-3xl font-black text-slate-700 mt-1";
+                farkSayi.innerText = "0.0 puan";
+                farkMetin.innerText = "Başlangıç profiliyle aynı";
+            }
+
+            if (simShapChartObj) simShapChartObj.destroy();
+            simShapChartObj = new Chart(document.getElementById('simShapChart'), {
+                type: 'bar',
+                data: {
+                    labels: detay.shap.map(s => s.etiket),
+                    datasets: [{
+                        data: detay.shap.map(s => s.deger),
+                        backgroundColor: detay.shap.map(s => s.deger > 0 ? '#f43f5e' : '#2563eb'),
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { ticks: { font: { size: 12, weight: '600' } } } }
+                }
+            });
+
+            const kutu = document.getElementById('sim-oneriler');
+            kutu.innerHTML = '';
+            detay.oneriler.forEach(o => {
+                const renkClass = o.tip === 'risk' ? 'bg-rose-50 border-l-4 border-rose-500 text-rose-900' : 'bg-emerald-50 border-l-4 border-emerald-500 text-emerald-900';
+                kutu.innerHTML += `<div class="p-3.5 rounded-xl text-xs ${renkClass}"><b>${o.baslik}:</b> ${o.detay}</div>`;
+            });
+        }
+
+        function ornekRiskliDoldur() {
+            document.getElementById('sim-failures').value = "1";
+            document.getElementById('sim-studytime').value = "1";
+            document.getElementById('sim-absences').value = "24";
+            document.getElementById('lbl-absences').innerText = "24 gün";
+            document.getElementById('sim-higher').value = "no";
+            document.getElementById('sim-famsup').value = "no";
+            document.getElementById('sim-medu').value = "1";
+            document.getElementById('sim-fedu').value = "1";
+            simulasyonCalistir(true);
+        }
+
+        function mudahaleSimuleEt() {
+            document.getElementById('sim-studytime').value = "3";
+            document.getElementById('sim-absences').value = "4";
+            document.getElementById('lbl-absences').innerText = "4 gün";
+            document.getElementById('sim-higher').value = "yes";
+            document.getElementById('sim-famsup').value = "yes";
+            simulasyonCalistir(false);
+        }
+
+        function sablonCsvIndir() {
+            const ornek = [
+                "school,failures,studytime,absences,higher,Medu,Fedu,famsup,goout,Walc",
+                "GP,1,1,22,no,1,1,no,4,3",
+                "GP,0,3,2,yes,4,4,yes,2,1",
+                "MS,0,2,10,yes,2,2,no,3,2"
+            ].join('\n');
+            const blob = new Blob(["\uFEFF" + ornek], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'ornek_ogrenci_veri_sablonu.csv';
+            link.click();
+        }
+
+        function csvIndir() {
+            if (!filtreliKayitlar.length) return;
+            const basliklar = Object.keys(filtreliKayitlar[0]);
+            const satirlar = [basliklar.join(',')];
+            filtreliKayitlar.forEach(k => {
+                satirlar.push(basliklar.map(b => k[b]).join(','));
+            });
+            const blob = new Blob(["\uFEFF" + satirlar.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'edurisk_xai_sonuclar.csv';
+            link.click();
+        }
+
+        setInterval(canliAnimasyonAdimi, 2200);
+        window.addEventListener('DOMContentLoaded', () => {
+            canliAnimasyonAdimi();
+            referansYukle();
+        });
+    </script>
+</body>
+</html>
